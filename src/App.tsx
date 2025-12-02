@@ -1,4 +1,5 @@
-import React, { useState, createContext, useContext, ReactNode } from "react";
+import React, { useState, createContext, useContext } from "react";
+import type { ReactNode } from "react";
 
 type Task = { id: string; title: string };
 
@@ -60,38 +61,42 @@ function TaskForm({ onAdd }: { onAdd: (title: string) => void }) {
   );
 }
 
-export default function App() {
+function TaskManager() {
   const { tasks, addTask } = useTasks();
   const theme = useContext(ThemeContext);
   const dark = theme?.dark ?? false;
 
   return (
+    <div
+      style={{
+        padding: 20,
+        minHeight: "100vh",
+        background: dark ? "#111" : "#fff",
+        color: dark ? "#eee" : "#111",
+        transition: "background 0.2s, color 0.2s",
+      }}
+    >
+      <h1>Task Manager</h1>
+      <ThemeToggleButton />
+      <TaskForm onAdd={addTask} />
+      <h3 style={{ marginTop: 18 }}>Your Tasks:</h3>
+      {tasks.length === 0 ? (
+        <p>No tasks yet</p>
+      ) : (
+        <ul>
+          {tasks.map((task) => (
+            <li key={task.id}>{task.title}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export default function App() {
+  return (
     <ThemeProvider>
-      <div
-        style={{
-          padding: 20,
-          minHeight: "100vh",
-          background: dark ? "#111" : "#fff",
-          color: dark ? "#eee" : "#111",
-          transition: "background 0.2s, color 0.2s",
-        }}
-      >
-        <h1>Task Manager</h1>
-        <ThemeToggleButton />
-
-        <TaskForm onAdd={addTask} />
-
-        <h3 style={{ marginTop: 18 }}>Your Tasks:</h3>
-        {tasks.length === 0 ? (
-          <p>No tasks yet</p>
-        ) : (
-          <ul>
-            {tasks.map((task) => (
-              <li key={task.id}>{task.title}</li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <TaskManager />
     </ThemeProvider>
   );
 }
